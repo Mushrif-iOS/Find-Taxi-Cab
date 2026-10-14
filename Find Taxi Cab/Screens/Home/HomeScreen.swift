@@ -369,6 +369,18 @@ private extension HomeScreen {
             showValidationAlert = true
             return
         }
+
+        // Re-arms the active-trip check below. Without this, a rider who
+        // backs out of `GetCabScreen` during the few seconds its "Booking
+        // Accepted" popup is showing (before it auto-hands off to
+        // TrackingScreen) lands back here with `hasCheckedForActiveTrip`
+        // already `true` from this screen's first-ever appearance — so the
+        // one trigger that would otherwise catch the now-accepted booking
+        // and push them into tracking never fires again for the rest of the
+        // session. Resetting it here means *any* return to Home after
+        // starting a booking — however it happens — re-checks.
+        hasCheckedForActiveTrip = false
+
                 router.push(
                     .bookingPreview(pickupAddress: pickupAddress, destinationAddress: destinationAddress, fromLat: currentLat, fromLong: currentLong, toLat: destinationLat, toLong: destinationLong)
                 )

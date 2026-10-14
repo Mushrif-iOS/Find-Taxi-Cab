@@ -32,6 +32,13 @@ struct GoogleMapView: UIViewRepresentable {
         mapView.settings.indoorPicker = false
         mapView.settings.tiltGestures = false
 
+        // Without this, GMSMapView claims every gesture that starts on it and
+        // never lets it reach SwiftUI siblings layered on top — e.g. GET CAB on
+        // HomeScreen was untappable because taps on it were being consumed by
+        // the map underneath instead. Google's own docs call this out: disable
+        // it "to support complex view hierarchies" like this one.
+        mapView.settings.consumesGesturesInView = false
+
         // Assign map to coordinator
         context.coordinator.mapView = mapView
 

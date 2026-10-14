@@ -13,7 +13,11 @@ final class AppState: ObservableObject {
     static let shared = AppState()
     
     @Published var isLoggedIn: Bool = false
-    
+
+    /// Set when a `force_logout` push arrives — `LandingScreen` shows it
+    /// once, on appear, then clears it.
+    @Published var forceLogoutReason: String?
+
     private init() {
         restoreSession()
     }

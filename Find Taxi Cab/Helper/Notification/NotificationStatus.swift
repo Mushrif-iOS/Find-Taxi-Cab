@@ -18,6 +18,14 @@ enum NotificationStatus: String {
     case noDriver = "nodriver"
     case blockAccount = "block_account"
 
+    /// Sent silently when another device logs into this same account and
+    /// overwrites this device's stored push token — see
+    /// `PUSH_FORCE_LOGOUT_SPEC.md`. Handled at the very top of
+    /// `NotificationManager.handle(userInfo:)`, before anything else, since
+    /// this must clear the local session regardless of what screen (if any)
+    /// is currently watching `pendingNotification`.
+    case forceLogout = "force_logout"
+
     /// A new chat message. The API collection says `send_message` "pushes an FCM
     /// notification to the other party" but never names the status it carries,
     /// so every plausible spelling is matched — see `chatAliases`.

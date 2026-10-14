@@ -162,8 +162,17 @@ struct GetCabScreen: View {
             }
         }
         .appNavigationBar(
+            // The custom back arrow is the *only* way back on this screen —
+            // `.navigationBarBackButtonHidden(true)` (applied by every screen's
+            // `appNavigationBar`) already suppresses the system's own back
+            // control and, with it, `NavigationStack`'s interactive swipe-to-
+            // dismiss. Hiding this arrow during the few seconds the "Booking
+            // Accepted" popup is up closes the only remaining way to leave
+            // before the automatic hand-off to TrackingScreen — the rider is
+            // never actually stuck here, just unable to back out of a booking
+            // that already has a driver on it.
             title: "Select Cab",
-            leading: .back
+            leading: showBookingAccepted ? .none : .back
         ) {
             router.pop()
         }

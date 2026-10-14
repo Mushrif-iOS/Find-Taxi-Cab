@@ -56,6 +56,23 @@ final class NotificationManager: NSObject, ObservableObject {
             print("⚠️ UNHANDLED PUSH STATUS: \(payload.rawStatus ?? "none")")
         }
 
+        // Clears the session and returns immediately — before the local-alert
+        // builder and before `pendingNotification` is ever set. This push
+        // means another device has taken over the account; no screen should
+        // treat it as something to display or react to, and it must never
+        // show the person a visible notification banner.
+        if payload.status == .forceLogout {
+
+            print("🔒 FORCE LOGOUT PUSH — another device has signed into this account. Clearing local session.")
+
+            Task { @MainActor in
+                AppState.shared.forceLogoutReason = "You were logged out because this account was signed in on another device."
+                AppState.shared.logout()
+            }
+
+            return
+        }
+
         presentLocalAlertIfNeeded(for: payload, rawUserInfo: userInfo)
 
         DispatchQueue.main.async {
@@ -157,6 +174,11 @@ extension NotificationManager {
 
         case .blockAccount:
             return .accountBlocked
+
+        case .forceLogout:
+            // Already handled, and returned from, at the top of `handle(userInfo:)`
+            // before any screen ever sees this payload — unreachable in practice.
+            return .none
 
         case .unknown:
             return .none

@@ -8,16 +8,21 @@
 import SwiftUI
 
 struct LandingScreen: View {
-    
+
     @EnvironmentObject
     private var router: AppRouter
-    
+
+    @EnvironmentObject
+    private var appState: AppState
+
+    @State private var showForceLogoutAlert = false
+
     var body: some View {
-        
+
         VStack(spacing: 0) {
-            
+
             ScrollView {
-                
+
                 Image("landingPage")
                     .resizable()
                     .scaledToFill()
@@ -32,6 +37,19 @@ struct LandingScreen: View {
             title: Bundle.main.appName,
             leading: .none
         )
+        .onAppear {
+            showForceLogoutAlert = appState.forceLogoutReason != nil
+        }
+        .alert(
+            "Logged Out",
+            isPresented: $showForceLogoutAlert
+        ) {
+            Button("OK", role: .cancel) {
+                appState.forceLogoutReason = nil
+            }
+        } message: {
+            Text(appState.forceLogoutReason ?? "")
+        }
     }
     
     private var bottomSection: some View {
@@ -69,4 +87,5 @@ struct LandingScreen: View {
 #Preview {
     LandingScreen()
         .environmentObject(AppRouter())
+        .environmentObject(AppState.shared)
 }
