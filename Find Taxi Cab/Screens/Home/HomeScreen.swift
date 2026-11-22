@@ -23,7 +23,9 @@ struct HomeScreen: View {
     
     @State private var showShareSheet = false
     @State private var showLogoutAlert = false
-    
+    @State private var showDeleteAccountAlert = false
+    @State private var showDeleteAccountError = false
+
     @StateObject
     private var locationService = LocationService()
     
@@ -241,20 +243,43 @@ struct HomeScreen: View {
         }
         .alert("Logout",
                isPresented: $showLogoutAlert) {
-            
-            Button("NO", role: .cancel) {
-//                viewModel.deleteAccount(id: "\(AuthManager.shared.customerId)", router: router)
-//                
-//                router.push(.landingPage)
-            }
-            
+
+            Button("NO", role: .cancel) { }
+
             Button("YES", role: .destructive) {
                 viewModel.logOut(id: "\(AuthManager.shared.customerId)", router: router)
-                
+
                 router.push(.landingPage)
             }
         } message: {
             Text("Are you sure you want to log out?")
+        }
+        .alert("Delete Account",
+               isPresented: $showDeleteAccountAlert) {
+
+            Button("Cancel", role: .cancel) { }
+
+            Button("Delete", role: .destructive) {
+                viewModel.deleteAccount(id: "\(AuthManager.shared.customerId)", router: router)
+            }
+        } message: {
+            Text("This will permanently delete your account and all associated data. This action cannot be undone.")
+        }
+        // Shared with `logOut`'s failure path too (same view model), so this
+        // stays generically titled rather than claiming to be specifically
+        // about account deletion.
+        .alert("Error",
+               isPresented: $showDeleteAccountError) {
+
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text(viewModel.errorMessage ?? "Something went wrong. Please try again.")
+        }
+        .onChange(of: viewModel.errorMessage) { message in
+
+            guard message != nil else { return }
+
+            showDeleteAccountError = true
         }
         .sheet(isPresented: $showShareSheet) {
             ShareSheet(items: [
@@ -420,7 +445,10 @@ private extension HomeScreen {
             
         case .help:
             router.push(.help)
-            
+
+        case .deleteAccount:
+            showDeleteAccountAlert = true
+
         case .logout:
             showLogoutAlert = true
         }

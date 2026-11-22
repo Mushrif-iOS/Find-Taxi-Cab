@@ -71,23 +71,28 @@ private extension PermissionScreen {
                 .foregroundStyle(.secondary)
             
             Button {
-                
+
                 Task {
-                    
+
                     let granted =
                     await PermissionManager.shared
                         .requestAllPermissions()
-                    
+
                     print("All granted:", granted)
-                    
-                    if granted {
-                        launchManager.markPermissionCompleted()
-                    }
+
+                    // Apple rejected this screen twice for treating these as
+                    // required (Guidelines 4.5.4 and 5.1.1(iv)): denying any
+                    // one of the three used to leave the user stuck here with
+                    // no way forward. Each permission is requested so the
+                    // features that depend on it can work, but declining one
+                    // — or all of them — must still let the user into the
+                    // app itself.
+                    launchManager.markPermissionCompleted()
                 }
-                
+
             } label: {
-                
-                Text("CONFIRM")
+
+                Text("Continue")
                     .primaryButtonStyle()
             }
         }

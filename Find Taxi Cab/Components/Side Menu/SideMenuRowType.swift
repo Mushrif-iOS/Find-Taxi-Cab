@@ -17,8 +17,9 @@ enum SideMenuRowType: Int, CaseIterable {
     case share
     case about
     case help
+    case deleteAccount
     case logout
-    
+
     var title: String {
         switch self {
         case .home: return "Home"
@@ -30,12 +31,13 @@ enum SideMenuRowType: Int, CaseIterable {
         case .share: return "Share"
         case .about: return "About"
         case .help: return "Help"
+        case .deleteAccount: return "Delete Account"
         case .logout: return "Logout"
         }
     }
-    
+
     var iconName: String {
-        
+
         switch self {
         case .home: return "menu1"
         case .history: return "menu2"
@@ -46,6 +48,7 @@ enum SideMenuRowType: Int, CaseIterable {
         case .share: return "menu7"
         case .about: return "menu8"
         case .help: return "menu9"
+        case .deleteAccount: return "trash"
         case .logout: return "menu10"
         }
     }

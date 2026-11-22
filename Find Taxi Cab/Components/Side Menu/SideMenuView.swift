@@ -31,7 +31,8 @@ struct SideMenuView: View {
                         rowView(
                             isSelected: selectedRow == row,
                             imageName: row.iconName,
-                            title: row.title
+                            title: row.title,
+                            isDestructive: row == .deleteAccount
                         ) {
                             
                             selectedRow = row
@@ -88,21 +89,33 @@ private extension SideMenuView {
         isSelected: Bool,
         imageName: String,
         title: String,
+        isDestructive: Bool = false,
         action: @escaping () -> Void
     ) -> some View {
-        
+
         Button(action: action) {
-            
+
             HStack(spacing: 15) {
-                
-                Image(imageName)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 22, height: 22)
-                
+
+                // Every existing row icon is a bundled asset; `.deleteAccount`
+                // has no matching artwork, so it falls back to an SF Symbol
+                // rather than needing a new asset shipped just for one row.
+                Group {
+                    if UIImage(named: imageName) != nil {
+                        Image(imageName)
+                            .resizable()
+                    } else {
+                        Image(systemName: imageName)
+                            .resizable()
+                    }
+                }
+                .scaledToFill()
+                .frame(width: 22, height: 22)
+                .foregroundColor(isDestructive ? .red : .primary)
+
                 Text(title)
                     .font(AppFont.font(.regular, size: 20))
-                    .foregroundColor(.primary)
+                    .foregroundColor(isDestructive ? .red : .primary)
                 
                 Spacer()
             }
