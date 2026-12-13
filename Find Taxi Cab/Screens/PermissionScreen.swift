@@ -17,13 +17,13 @@ struct PermissionScreen: View {
     
     let items = [
         ("notificationPermission",
-         "Grant Notifications",
+         "Notifications",
          "Receive trip alerts, messages and announcements in your Inbox."),
         ("locationPermission",
-         "Allow Location",
+         "Location Access",
          "We collect your geo-location to identify your current location and provide accurate taxi booking and pickup services. Your location information will not be shared with any third party without your consent."),
         ("filePermission",
-         "Allow Phone Storage",
+         "Phone Storage",
          "You may download receipts to the mobile phone.")
     ]
     
